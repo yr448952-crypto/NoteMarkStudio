@@ -1,0 +1,18 @@
+{
+  "name": "مدوّن — ملاحظات وتعليم وتصدير PDF",
+  "short_name": "مدوّن",
+  "description": "تطبيق كتابة ملفات عربية على تابلت لينوفو ويندوز مع التعليم بالألوان وتكبير الخط واللاند مارك والموجهات وتصدير PDF.",
+  "start_url": "./NoteMarkStudio.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

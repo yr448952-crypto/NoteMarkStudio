@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>مدوّن — تطبيق الملاحظات والتعليم وتصدير PDF</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #0891b2;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --paper-bg: #ffffff;
+      --paper-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-ui: "Segoe UI", "Tahoma", "Noto Sans Arabic", Arial, sans-serif;
+      --editor-font: "Segoe UI", "Tahoma", "Noto Sans Arabic", Arial, sans-serif;
+      --editor-size: 18px;
+    }
+
+    html[data-theme="sepia"] {
+      --bg: #efe6d5;
+      --surface: #faf4e8;
+      --surface-2: #f4ebda;
+      --surface-3: #e6dac3;
+      --border: #d4c3a3;
+      --border-soft: #e2d5bc;
+      --text: #3b2f20;
+      --text-2: #5c4b37;
+      --text-muted: #7a6750;
+      --primary: #9a3412;
+      --primary-hover: #7c2d12;
+      --primary-soft: #ffedd5;
+      --paper-bg: #fdf8ee;
+      --paper-shadow: 0 10px 30px rgba(59, 47, 32, 0.12);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --surface-3: #243047;
+      --border: #334155;
+      --border-soft: #243047;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: #1e3a5f;
+      --accent: #22d3ee;
+      --success: #34d399;
+      --success-soft: #064e3b;
+      --warning: #fbbf24;
+      --warning-soft: #451a03;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --paper-bg: #151e30;
+      --paper-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--primary);
+      white-space: nowrap;
+      padding-left: 4px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .doc-title-input {
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 160px;
+      max-width: 360px;
+      width: 28vw;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .doc-title-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .save-badge {
+      font-size: 12px;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      min-height: 36px;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--primary); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+    .btn.ghost:hover { background: var(--surface-2); border-color: var(--border-soft); }
+    .btn.icon-btn {
+      padding: 6px 9px;
+      min-width: 36px;
+      min-height: 36px;
+      font-size: 15px;
+    }
+    .btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn.danger {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+    }
+    .btn.danger:hover {
+      background: var(--danger-soft);
+    }
+
+    /* Formatting Toolbar (Touch-friendly for Windows Tablet) */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: thin;
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 8px;
+      margin-left: 2px;
+      border-left: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tb-group:last-child {
+      border-left: none;
+      padding-left: 0;
+    }
+
+    .tb-select {
+      height: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .font-size-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 4px;
+      height: 36px;
+    }
+    .font-size-box .btn {
+      min-height: 28px;
+      min-width: 30px;
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      font-weight: 800;
+    }
+    .font-size-box .btn:hover { background: var(--surface-3); }
+    .font-size-val {
+      min-width: 36px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hl-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      flex-shrink: 0;
+    }
+    .hl-swatch:hover { transform: scale(1.12); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+
+    .hl-yellow { background: #fef08a; }
+    .hl-green { background: #bbf7d0; }
+    .hl-blue { background: #bae6fd; }
+    .hl-pink { background: #fbcfe8; }
+    .hl-orange { background: #fed7aa; }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Sidebars */
+    .sidebar {
+      width: 270px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: margin 0.2s ease, transform 0.2s ease;
+      z-index: 15;
+    }
+    .sidebar.left-side {
+      border-left: none;
+      border-right: 1px solid var(--border);
+    }
+    .sidebar.collapsed {
+      display: none;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sidebar-search {
+      padding: 10px 12px 6px;
+    }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+      outline: none;
+    }
+    .sidebar-search input:focus { border-color: var(--primary); }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doc-item {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .doc-item:hover { border-color: var(--border); }
+    .doc-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .doc-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .doc-item-actions {
+      display: flex;
+      gap: 2px;
+      margin-top: 6px;
+      justify-content: flex-end;
+    }
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .mini-btn:hover { background: var(--surface-3); color: var(--text); }
+    .mini-btn.del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* Landmark items */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 10px 4px;
+    }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .lm-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.08s;
+    }
+    .lm-item:hover { border-color: var(--primary); transform: translateX(-2px); }
+    .lm-icon { font-size: 16px; line-height: 1.2; flex-shrink: 0; }
+    .lm-body { flex: 1; min-width: 0; }
+    .lm-title {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .lm-type {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Paper Canvas */
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .paper {
+      width: 100%;
+      max-width: 860px;
+      min-height: 78vh;
+      background: var(--paper-bg);
+      box-shadow: var(--paper-shadow);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 42px 48px 56px;
+      position: relative;
+      transition: background 0.2s, max-width 0.2s;
+    }
+
+    .paper-header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--border-soft);
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .paper-header-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 6px;
+      line-height: 1.3;
+    }
+
+    .editor-content {
+      min-height: 58vh;
+      outline: none;
+      font-family: var(--editor-font);
+      font-size: var(--editor-size);
+      line-height: 1.85;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .editor-content:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .editor-content h1 {
+      font-size: 1.65em;
+      font-weight: 800;
+      margin: 0.8em 0 0.35em;
+      color: var(--text);
+      line-height: 1.35;
+      border-bottom: 2px solid var(--primary-soft);
+      padding-bottom: 4px;
+    }
+    .editor-content h2 {
+      font-size: 1.35em;
+      font-weight: 700;
+      margin: 0.75em 0 0.3em;
+      color: var(--primary);
+      line-height: 1.4;
+    }
+    .editor-content h3 {
+      font-size: 1.15em;
+      font-weight: 700;
+      margin: 0.65em 0 0.25em;
+      color: var(--text);
+    }
+    .editor-content p { margin: 0 0 0.55em; }
+    .editor-content ul, .editor-content ol { padding-right: 1.6em; padding-left: 1.6em; margin: 0.4em 0 0.7em; }
+    .editor-content blockquote {
+      margin: 0.7em 0;
+      padding: 10px 16px;
+      border-right: 4px solid var(--primary);
+      background: var(--surface-2);
+      border-radius: 6px;
+      color: var(--text-2);
+    }
+
+    /* Inline Highlight Styles (Always high-contrast & printable!) */
+    .hl-mark {
+      border-radius: 4px;
+      padding: 1px 4px;
+      color: #0f172a !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .hl-mark[data-color="yellow"], .hl-yellow-bg { background-color: #fef08a !important; }
+    .hl-mark[data-color="green"], .hl-green-bg { background-color: #bbf7d0 !important; }
+    .hl-mark[data-color="blue"], .hl-blue-bg { background-color: #bae6fd !important; }
+    .hl-mark[data-color="pink"], .hl-pink-bg { background-color: #fbcfe8 !important; }
+    .hl-mark[data-color="orange"], .hl-orange-bg { background-color: #fed7aa !important; }
+
+    /* Inline Landmark Chips */
+    .landmark-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      margin: 0 3px;
+      border-radius: 999px;
+      font-size: 0.76em;
+      font-weight: 700;
+      vertical-align: middle;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.45;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      background: #dbeafe;
+      color: #1e3a8a;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .landmark-chip[data-kind="star"] { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+    .landmark-chip[data-kind="pin"] { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
+    .landmark-chip[data-kind="question"] { background: #fce7f3; border-color: #ec4899; color: #831843; }
+    .landmark-chip[data-kind="idea"] { background: #dcfce7; border-color: #10b981; color: #064e3b; }
+    .landmark-chip[data-kind="def"] { background: #e0e7ff; border-color: #6366f1; color: #312e81; }
+    .landmark-chip[data-kind="warn"] { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+
+    @keyframes lmPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65); transform: scale(1.06); }
+      60% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); transform: scale(1.02); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); transform: scale(1); }
+    }
+    .landmark-pulse {
+      animation: lmPulse 1.1s ease 2;
+    }
+
+    /* Callout / Guide Boxes (موجيهات) */
+    .callout-box {
+      position: relative;
+      margin: 14px 0;
+      padding: 13px 16px 13px 40px;
+      border-radius: 11px;
+      border-right: 5px solid #2563eb;
+      background: #eff6ff;
+      color: #0f172a;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .callout-box[data-kind="tip"] { border-right-color: #0284c7; background: #f0f9ff; }
+    .callout-box[data-kind="warning"] { border-right-color: #dc2626; background: #fef2f2; }
+    .callout-box[data-kind="key"] { border-right-color: #d97706; background: #fffbeb; }
+    .callout-box[data-kind="action"] { border-right-color: #7c3aed; background: #f5f3ff; }
+    .callout-box[data-kind="question"] { border-right-color: #db2777; background: #fdf2f8; }
+    .callout-box[data-kind="summary"] { border-right-color: #059669; background: #ecfdf5; }
+
+    .callout-title {
+      font-weight: 800;
+      font-size: 0.96em;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .callout-body {
+      font-size: 0.94em;
+      line-height: 1.7;
+    }
+    .callout-delete {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      border: none;
+      background: rgba(15, 23, 42, 0.08);
+      color: #334155;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+    .callout-delete:hover { background: #fee2e2; color: #dc2626; }
+
+    /* Embedded Sketch Image */
+    .sketch-wrapper {
+      position: relative;
+      display: block;
+      margin: 14px auto;
+      max-width: 100%;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .sketch-wrapper img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Status Bar */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 5px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 20px;
+    }
+    .modal.wide { max-width: 720px; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-2);
+    }
+    .field input[type="text"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .grid-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .choice-card {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface-2);
+      text-align: center;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice-card .emoji { display: block; font-size: 20px; margin-bottom: 4px; }
+    .choice-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Sketch Canvas */
+    .sketch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sketch-canvas-wrap {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: none;
+    }
+    #sketchCanvas {
+      display: block;
+      width: 100%;
+      height: 320px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print Landmarks Summary (hidden on screen, shown on PDF if enabled) */
+    .print-landmarks-index {
+      display: none;
+      margin-bottom: 22px;
+      padding: 14px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .print-landmarks-index h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #1e3a8a;
+    }
+    .print-landmarks-index ul {
+      margin: 0;
+      padding-right: 18px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    /* Responsive adjustments for smaller tablet splits */
+    @media (max-width: 960px) {
+      .paper { padding: 28px 26px 40px; }
+      .sidebar {
+        position: fixed;
+        top: 54px;
+        bottom: 30px;
+        right: 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      }
+      .sidebar.left-side {
+        right: auto;
+        left: 0;
+      }
+      .doc-title-input { width: 32vw; min-width: 120px; }
+      .save-badge { display: none; }
+    }
+
+    /* Flawless Print / Save as PDF Styles */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm 14mm 16mm;
+      }
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .topbar, .toolbar, .sidebar, .statusbar, .modal-backdrop, .toast, .callout-delete {
+        display: none !important;
+      }
+      .app-shell, .workspace, .editor-scroll {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .paper {
+        max-width: none !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .editor-content {
+        color: #0f172a !important;
+        min-height: auto !important;
+      }
+      .paper-header-meta.hide-on-print {
+        display: none !important;
+      }
+      .print-landmarks-index.include-in-print {
+        display: block !important;
+      }
+      .hl-mark, .landmark-chip, .callout-box, .print-landmarks-index {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .sketch-wrapper {
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-group">
+      <button class="btn icon-btn active" id="toggleFilesBtn" title="قائمة الملفات">📁</button>
+      <div class="brand">
+        <span class="brand-icon">✎</span>
+        <span>مدوّن</span>
+      </div>
+      <input type="text" id="docTitleInput" class="doc-title-input" placeholder="عنوان الملف..." aria-label="عنوان الملف" />
+      <span id="saveBadge" class="save-badge">✓ محفوظ تلقائياً</span>
+    </div>
+
+    <div class="topbar-group">
+      <button class="btn icon-btn" id="toggleThemeBtn" title="تبديل المظهر (فاتح / ورقي / داكن)">🌓</button>
+      <button class="btn icon-btn" id="toggleFocusBtn" title="وضع التركيز">⛶</button>
+      <button class="btn icon-btn active" id="toggleLandmarksBtn" title="لوحة العلامات المرجعية (لاند مارك)">🚩</button>
+      <button class="btn" id="exportMenuBtn" title="حفظ نسخة احتياطية أو HTML">💾 حفظ</button>
+      <button class="btn primary" id="pdfBtn" title="تصدير بصيغة PDF (Ctrl+P)">📄 تصدير PDF</button>
+    </div>
+  </header>
+
+  <!-- Touch-Friendly Formatting Toolbar -->
+  <div class="toolbar" role="toolbar" aria-label="شريط أدوات التحرير">
+    <!-- History -->
+    <div class="tb-group">
+      <button class="btn icon-btn ghost" onclick="exec('undo')" title="تراجع (Ctrl+Z)">↩</button>
+      <button class="btn icon-btn ghost" onclick="exec('redo')" title="إعادة (Ctrl+Y)">↪</button>
+    </div>
+
+    <!-- Font family & heading -->
+    <div class="tb-group">
+      <select id="blockSelect" class="tb-select" title="نمط النص">
+        <option value="P">نص عادي</option>
+        <option value="H1">عنوان رئيسي (H1)</option>
+        <option value="H2">عنوان فرعي (H2)</option>
+        <option value="H3">عنوان صغير (H3)</option>
+        <option value="BLOCKQUOTE">اقتباس</option>
+      </select>
+      <select id="fontFamilySelect" class="tb-select" title="نوع الخط">
+        <option value='"Segoe UI", Tahoma, Arial, sans-serif'>خط Segoe واضح</option>
+        <option value='Tahoma, Arial, sans-serif'>Tahoma</option>
+        <option value='"Traditional Arabic", "Amiri", Georgia, serif'>خط نسخ كلاسيكي</option>
+        <option value='"Courier New", monospace'>أحادي المسافة</option>
+      </select>
+    </div>
+
+    <!-- Font Size (تكبير الخط) -->
+    <div class="tb-group">
+      <div class="font-size-box" title="تكبير وتصغير الخط">
+        <button class="btn" id="fontDecBtn" title="تصغير الخط">أ-</button>
+        <span class="font-size-val" id="fontSizeVal">18px</span>
+        <button class="btn" id="fontIncBtn" title="تكبير الخط">أ+</button>
+      </div>
+      <input type="range" id="fontSizeSlider" min="12" max="38" step="1" value="18" style="width:82px; accent-color: var(--primary);" title="شريط حجم الخط" />
+    </div>
+
+    <!-- Text Styles -->
+    <div class="tb-group">
+      <button class="btn icon-btn ghost" onclick="exec('bold')" title="غامق (Ctrl+B)"><b>B</b></button>
+      <button class="btn icon-btn ghost" onclick="exec('italic')" title="مائل (Ctrl+I)"><i>I</i></button>
+      <button class="btn icon-btn ghost" onclick="exec('underline')" title="تحته خط (Ctrl+U)"><u>U</u></button>
+      <button class="btn icon-btn ghost" onclick="exec('strikeThrough')" title="يتوسطه خط"><s>S</s></button>
+      <input type="color" id="textColorPicker" value="#0f172a" title="لون النص" style="width:30px;height:30px;border:none;background:none;cursor:pointer;padding:0;" />
+    </div>
+
+    <!-- Highlighter (التعليم على النقاط المهمة) -->
+    <div class="tb-group" title="حدد النص ثم اضغط لون للتعليم">
+      <span style="font-size:12px;font-weight:700;color:var(--text-muted);white-space:nowrap;">تعليم:</span>
+      <button class="hl-swatch hl-yellow" onclick="applyHighlight('yellow')" title="تعليم أصفر (مهم)"></button>
+      <button class="hl-swatch hl-green" onclick="applyHighlight('green')" title="تعليم أخضر (تعريف/مفهوم)"></button>
+      <button class="hl-swatch hl-blue" onclick="applyHighlight('blue')" title="تعليم أزرق (مراجعة)"></button>
+      <button class="hl-swatch hl-pink" onclick="applyHighlight('pink')" title="تعليم وردي (سؤال/امتحان)"></button>
+      <button class="hl-swatch hl-orange" onclick="applyHighlight('orange')" title="تعليم برتقالي (فكرة)"></button>
+      <button class="btn icon-btn ghost" onclick="removeHighlight()" title="إزالة التعليم">🧹</button>
+    </div>
+
+    <!-- Lists & Alignment & Direction -->
+    <div class="tb-group">
+      <button class="btn icon-btn ghost" onclick="exec('insertUnorderedList')" title="قائمة نقطية">•≡</button>
+      <button class="btn icon-btn ghost" onclick="exec('insertOrderedList')" title="قائمة رقمية">1≡</button>
+      <button class="btn icon-btn ghost" onclick="exec('justifyRight')" title="محاذاة يمين">⫶</button>
+      <button class="btn icon-btn ghost" onclick="exec('justifyCenter')" title="توسيط">≡</button>
+      <button class="btn icon-btn ghost" id="dirToggleBtn" title="تبديل اتجاه الفقرة (RTL / LTR)">RTL</button>
+    </div>
+
+    <!-- Landmarks, Callouts (موجيهات), Stylus Sketch -->
+    <div class="tb-group">
+      <button class="btn active" id="addLandmarkBtn" title="إضافة لاند مارك / علامة مرجعية (Ctrl+M)">🚩 + لاند مارك</button>
+      <button class="btn" id="addCalloutBtn" title="إدراج صندوق موجّه أو تنبيه">💡 + موجّه</button>
+      <button class="btn" id="addSketchBtn" title="رسم يدوي بالقلم أو اللمس">🖊 رسم بالقلم</button>
+    </div>
+  </div>
+
+  <!-- Main Area -->
+  <div class="workspace">
+    <!-- Right Sidebar: Files List -->
+    <aside class="sidebar" id="filesSidebar">
+      <div class="sidebar-header">
+        <span>📁 ملفاتي</span>
+        <button class="btn primary" id="newDocBtn" style="padding:4px 10px;min-height:30px;font-size:12.5px;">+ ملف جديد</button>
+      </div>
+      <div class="sidebar-search">
+        <input type="text" id="docSearchInput" placeholder="ابحث في ملفاتك..." />
+      </div>
+      <div class="sidebar-list" id="docList"></div>
+      <div class="sidebar-footer">
+        <button class="btn" id="importJsonBtn" style="width:100%;font-size:12.5px;">📥 استيراد نسخة احتياطية</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+      </div>
+    </aside>
+
+    <!-- Center Paper Editor -->
+    <main class="editor-scroll" id="editorScroll">
+      <article class="paper" id="paper">
+        <div class="paper-header-meta" id="paperHeaderMeta">
+          <div>
+            <h1 class="paper-header-title" id="paperHeaderTitle"></h1>
+            <span id="paperHeaderDate"></span>
+          </div>
+          <span id="paperHeaderStats"></span>
+        </div>
+
+        <!-- Printed Landmarks Index (only visible when printing if checked) -->
+        <section class="print-landmarks-index" id="printLandmarksIndex">
+          <h3>🚩 فهرس العلامات المرجعية (Landmarks)</h3>
+          <ul id="printLandmarksList"></ul>
+        </section>
+
+        <div
+          id="editor"
+          class="editor-content"
+          contenteditable="true"
+          spellcheck="true"
+          data-placeholder="ابدأ الكتابة هنا... حدّد أي جملة لتعليمها بالألوان، أو اضغط (+ لاند مارك) لتثبيت علامة مرجعية، أو (+ موجّه) لإضافة صندوق تنبيه أو تلخيص."
+        ></div>
+      </article>
+    </main>
+
+    <!-- Left Sidebar: Landmarks Map -->
+    <aside class="sidebar left-side" id="landmarksSidebar">
+      <div class="sidebar-header">
+        <span>🚩 العلامات (لاند مارك)</span>
+        <button class="btn" id="quickLmBtn" style="padding:4px 9px;min-height:30px;font-size:12px;">+ إضافة</button>
+      </div>
+      <div class="filter-pills" id="lmFilters">
+        <button class="pill active" data-filter="all">الكل</button>
+        <button class="pill" data-filter="star">⭐ مهمة</button>
+        <button class="pill" data-filter="pin">📌 مرجع</button>
+        <button class="pill" data-filter="question">❓ سؤال</button>
+        <button class="pill" data-filter="def">📖 تعريف</button>
+        <button class="pill" data-filter="warn">⚠️ انتبه</button>
+      </div>
+      <div class="sidebar-list" id="landmarksList"></div>
+    </aside>
+  </div>
+
+  <!-- Status Bar -->
+  <footer class="statusbar">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <span id="statWords">0 كلمة</span>
+      <span id="statChars">0 حرف</span>
+      <span id="statLandmarks">0 علامة</span>
+      <span id="statHighlights">0 تعليم</span>
+    </div>
+    <div>اختصارات: <strong>Ctrl+P</strong> تصدير PDF • <strong>Ctrl+M</strong> لاند مارك • <strong>Ctrl+B</strong> غامق</div>
+  </footer>
+</div>
+
+<!-- Landmark Modal -->
+<div class="modal-backdrop" id="landmarkModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🚩 إضافة لاند مارك (علامة مرجعية)</span>
+      <button class="btn icon-btn ghost" onclick="closeModal('landmarkModal')">✕</button>
+    </div>
+    <div class="field">
+      <label for="lmLabelInput">اسم العلامة</label>
+      <input type="text" id="lmLabelInput" placeholder="مثال: قانون نيوتن الثاني / نقطة الامتحان" />
+    </div>
+    <div class="field">
+      <label>نوع العلامة</label>
+      <div class="grid-choices" id="lmKindChoices">
+        <div class="choice-card selected" data-kind="star"><span class="emoji">⭐</span>نقطة مهمة</div>
+        <div class="choice-card" data-kind="pin"><span class="emoji">📌</span>مرجع</div>
+        <div class="choice-card" data-kind="question"><span class="emoji">❓</span>سؤال امتحان</div>
+        <div class="choice-card" data-kind="def"><span class="emoji">📖</span>تعريف</div>
+        <div class="choice-card" data-kind="idea"><span class="emoji">💡</span>فكرة</div>
+        <div class="choice-card" data-kind="warn"><span class="emoji">⚠️</span>انتبه</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('landmarkModal')">إلغاء</button>
+      <button class="btn primary" id="confirmAddLmBtn">إضافة العلامة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Callout / Guide (موجّه) Modal -->
+<div class="modal-backdrop" id="calloutModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>💡 إدراج صندوق موجّه / تنبيه</span>
+      <button class="btn icon-btn ghost" onclick="closeModal('calloutModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>اختر نوع الموجّه</label>
+      <div class="grid-choices" id="calloutKindChoices">
+        <div class="choice-card selected" data-kind="tip"><span class="emoji">💡</span>نصيحة / ملاحظة</div>
+        <div class="choice-card" data-kind="key"><span class="emoji">📌</span>قاعدة / تعريف</div>
+        <div class="choice-card" data-kind="warning"><span class="emoji">⚠️</span>تحذير / امتحان</div>
+        <div class="choice-card" data-kind="action"><span class="emoji">🎯</span>خطوة / توجيه</div>
+        <div class="choice-card" data-kind="question"><span class="emoji">❓</span>سؤال مراجعة</div>
+        <div class="choice-card" data-kind="summary"><span class="emoji">✅</span>خلاصة</div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="calloutTitleInput">عنوان الموجّه</label>
+      <input type="text" id="calloutTitleInput" placeholder="مثال: ركّز هنا قبل الامتحان" />
+    </div>
+    <div class="field">
+      <label for="calloutBodyInput">نص الموجّه (اختياري — تقدر تعدله لاحقاً مباشرة جوه الورقة)</label>
+      <textarea id="calloutBodyInput" rows="3" placeholder="اكتب التوجيه أو الملخص هنا..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('calloutModal')">إلغاء</button>
+      <button class="btn primary" id="confirmAddCalloutBtn">إدراج في الملف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stylus / Touch Sketch Modal -->
+<div class="modal-backdrop" id="sketchModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span>🖊 رسم يدوي بالقلم أو اللمس (مناسب لتابلت لينوفو)</span>
+      <button class="btn icon-btn ghost" onclick="closeModal('sketchModal')">✕</button>
+    </div>
+    <div class="sketch-toolbar">
+      <input type="color" id="penColor" value="#1e293b" title="لون القلم" style="width:36px;height:34px;border:none;background:none;cursor:pointer;" />
+      <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;">
+        السمك
+        <input type="range" id="penWidth" min="1" max="18" value="3" style="width:90px;accent-color:var(--primary);" />
+      </label>
+      <button class="btn" id="penModeBtn">قلم</button>
+      <button class="btn" id="hlPenModeBtn">هايلايتر</button>
+      <button class="btn" id="eraserModeBtn">ممحاة</button>
+      <button class="btn danger" id="clearCanvasBtn">مسح الكل</button>
+    </div>
+    <div class="sketch-canvas-wrap">
+      <canvas id="sketchCanvas" width="1000" height="460"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('sketchModal')">إلغاء</button>
+      <button class="btn primary" id="insertSketchBtn">إدراج الرسم في الملف</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Export Options Modal -->
+<div class="modal-backdrop" id="pdfModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>📄 إعدادات تصدير PDF على الجهاز</span>
+      <button class="btn icon-btn ghost" onclick="closeModal('pdfModal')">✕</button>
+    </div>
+    <div class="field">
+      <label for="pdfPageSize">حجم الورقة</label>
+      <select id="pdfPageSize">
+        <option value="A4">A4 (موصى به)</option>
+        <option value="Letter">Letter</option>
+      </select>
+    </div>
+    <div class="field" style="display:flex;flex-direction:column;gap:8px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+        <input type="checkbox" id="pdfIncludeHeader" checked style="width:18px;height:18px;accent-color:var(--primary);" />
+        تضمين العنوان والتاريخ وعدد الكلمات في أعلى الملف
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+        <input type="checkbox" id="pdfIncludeLandmarks" checked style="width:18px;height:18px;accent-color:var(--primary);" />
+        تضمين فهرس العلامات المرجعية (Landmarks) في أول صفحة
+      </label>
+    </div>
+    <div class="callout-box" data-kind="tip" style="margin:10px 0 0;padding:10px 12px;font-size:12.5px;">
+      <strong>طريقة الحفظ على ويندوز:</strong> بعد الضغط على «تصدير PDF الآن»، اختر الوجهة <strong>Save as PDF / حفظ بتنسيق PDF</strong> ثم اضغط <strong>Save</strong> ليتم تنزيل الملف مباشرة على تابلت لينوفو مع الحفاظ على الخط العربي المتصل وكل ألوان التعليم والموجهات.
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('pdfModal')">إلغاء</button>
+      <button class="btn primary" id="doPrintPdfBtn">📄 تصدير PDF الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export / Backup Modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>💾 حفظ وتصدير الملفات</span>
+      <button class="btn icon-btn ghost" onclick="closeModal('exportModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn primary" id="exportHtmlBtn" style="padding:12px;justify-content:flex-start;">
+        🌐 تحميل الملف الحالي بصيغة HTML مستقلة (تفتح بدون نت)
+      </button>
+      <button class="btn" id="exportJsonBtn" style="padding:12px;justify-content:flex-start;">
+        🗂 حفظ نسخة احتياطية لكل الملفات (JSON)
+      </button>
+      <button class="btn" id="exportTxtBtn" style="padding:12px;justify-content:flex-start;">
+        📝 تحميل كنص عادي (TXT)
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('exportModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "modawen_windows_docs_v1";
+  const PREFS_KEY = "modawen_windows_prefs_v1";
+
+  const LM_META = {
+    star: { emoji: "⭐", label: "نقطة مهمة" },
+    pin: { emoji: "📌", label: "مرجع" },
+    question: { emoji: "❓", label: "سؤال امتحان" },
+    def: { emoji: "📖", label: "تعريف" },
+    idea: { emoji: "💡", label: "فكرة" },
+    warn: { emoji: "⚠️", label: "انتبه" }
+  };
+
+  const CALLOUT_META = {
+    tip: { emoji: "💡", defaultTitle: "نصيحة / ملاحظة" },
+    key: { emoji: "📌", defaultTitle: "قاعدة / تعريف مهم" },
+    warning: { emoji: "⚠️", defaultTitle: "تحذير / نقطة امتحان" },
+    action: { emoji: "🎯", defaultTitle: "خطوة عمل / توجيه" },
+    question: { emoji: "❓", defaultTitle: "سؤال للمراجعة" },
+    summary: { emoji: "✅", defaultTitle: "خلاصة سريعة" }
+  };
+
+  const WELCOME_HTML = `
+    <h2>مرحباً بك في «مدوّن» على تابلت لينوفو ويندوز 👋</h2>
+    <p>تقدر تكتب هنا ملاحظاتك ودروسك وملفاتك بسهولة، وتستخدم <span class="hl-mark" data-color="yellow">التعليم الأصفر للنقاط المهمة</span>، أو <span class="hl-mark" data-color="green">التعليم الأخضر للتعريفات</span>، أو <span class="hl-mark" data-color="pink">الوردي لأسئلة الامتحان</span>! <span class="landmark-chip" data-lm-id="lm-welcome-1" data-kind="star" data-label="بداية الدليل" contenteditable="false">⭐ بداية الدليل</span></p>
+    <div class="callout-box" data-kind="tip">
+      <button class="callout-delete" contenteditable="false" title="حذف الموجّه">✕</button>
+      <div class="callout-title">💡 نصيحة / كيفية الاستخدام</div>
+      <div class="callout-body">حدّد أي كلمة أو جملة ثم اضغط على دوائر الألوان بالأعلى للتعليم عليها فوراً. ومن شريط <strong>تكبير الخط</strong> (أ- / أ+) أو السلايدر تقدر تتحكم في حجم الخط براحتك.</div>
+    </div>
+    <h3>مثال على الموجّهات واللاند مارك <span class="landmark-chip" data-lm-id="lm-welcome-2" data-kind="pin" data-label="قسم الموجهات" contenteditable="false">📌 قسم الموجهات</span></h3>
+    <div class="callout-box" data-kind="warning">
+      <button class="callout-delete" contenteditable="false" title="حذف الموجّه">✕</button>
+      <div class="callout-title">⚠️ تنبيه مهم قبل التصدير</div>
+      <div class="callout-body">عند الضغط على زر <strong>«تصدير PDF»</strong> في الأعلى، اختر <em>Save as PDF</em> ليتم حفظ الملف على جهازك بالخط العربي المتصل ومع كل الألوان والعلامات المرجعية وفهرس اللاند مارك.</div>
+    </div>
+    <p>جرّب أيضاً زر <strong>«🖊 رسم بالقلم»</strong> للرسم اليدوي بقلم أو شاشة اللمس وإدراجه مباشرة داخل الملف!</p>
+  `;
+
+  // State
+  let docs = [];
+  let activeDocId = null;
+  let prefs = { theme: "light", fontSize: 18, fontFamily: '"Segoe UI", Tahoma, Arial, sans-serif', dir: "rtl" };
+  let savedRange = null;
+  let selectedLmKind = "star";
+  let selectedCalloutKind = "tip";
+  let lmFilter = "all";
+  let saveTimer = null;
+
+  // DOM refs
+  const editor = document.getElementById("editor");
+  const docTitleInput = document.getElementById("docTitleInput");
+  const paperHeaderTitle = document.getElementById("paperHeaderTitle");
+  const paperHeaderDate = document.getElementById("paperHeaderDate");
+  const paperHeaderStats = document.getElementById("paperHeaderStats");
+  const paperHeaderMeta = document.getElementById("paperHeaderMeta");
+  const saveBadge = document.getElementById("saveBadge");
+  const docListEl = document.getElementById("docList");
+  const docSearchInput = document.getElementById("docSearchInput");
+  const landmarksListEl = document.getElementById("landmarksList");
+  const fontSizeSlider = document.getElementById("fontSizeSlider");
+  const fontSizeVal = document.getElementById("fontSizeVal");
+  const fontFamilySelect = document.getElementById("fontFamilySelect");
+  const dirToggleBtn = document.getElementById("dirToggleBtn");
+  const filesSidebar = document.getElementById("filesSidebar");
+  const landmarksSidebar = document.getElementById("landmarksSidebar");
+
+  function uid(prefix = "id") {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function formatDate(ts) {
+    try {
+      return new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ts));
+    } catch {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // Persistence
+  function loadState() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
+      if (p) prefs = { ...prefs, ...p };
+    } catch {}
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(raw) && raw.length > 0) docs = raw;
+    } catch {}
+    if (docs.length === 0) {
+      docs = [{
+        id: uid("doc"),
+        title: "دليل البدء — ملاحظاتي الأولى",
+        content: WELCOME_HTML,
+        fontSize: 18,
+        fontFamily: prefs.fontFamily,
+        dir: "rtl",
+        updatedAt: Date.now()
+      }];
+    }
+    activeDocId = docs[0].id;
+    applyPrefs();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      saveBadge.textContent = "✓ محفوظ تلقائياً";
+    } catch {
+      saveBadge.textContent = "⚠ تعذّر الحفظ";
+    }
+  }
+
+  function getActiveDoc() {
+    return docs.find(d => d.id === activeDocId) || docs[0];
+  }
+
+  function applyPrefs() {
+    document.documentElement.setAttribute("data-theme", prefs.theme);
+    document.documentElement.style.setProperty("--editor-size", `${prefs.fontSize}px`);
+    document.documentElement.style.setProperty("--editor-font", prefs.fontFamily);
+    fontSizeSlider.value = prefs.fontSize;
+    fontSizeVal.textContent = `${prefs.fontSize}px`;
+    fontFamilySelect.value = prefs.fontFamily;
+    editor.setAttribute("dir", prefs.dir || "rtl");
+    dirToggleBtn.textContent = (prefs.dir || "rtl").toUpperCase();
+  }
+
+  function syncCurrentDocFromEditor() {
+    const doc = getActiveDoc();
+    if (!doc) return;
+    doc.title = docTitleInput.value.trim() || "ملف بدون عنوان";
+    doc.content = editor.innerHTML;
+    doc.fontSize = prefs.fontSize;
+    doc.fontFamily = prefs.fontFamily;
+    doc.dir = prefs.dir;
+    doc.updatedAt = Date.now();
+    paperHeaderTitle.textContent = doc.title;
+    paperHeaderDate.textContent = `آخر تعديل: ${formatDate(doc.updatedAt)}`;
+    saveBadge.textContent = "⏳ جارٍ الحفظ...";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveState();
+      renderDocList();
+    }, 280);
+    updateStatsAndLandmarks();
+  }
+
+  function loadDoc(id) {
+    const doc = docs.find(d => d.id === id);
+    if (!doc) return;
+    activeDocId = doc.id;
+    docTitleInput.value = doc.title;
+    editor.innerHTML = doc.content || "";
+    prefs.fontSize = doc.fontSize || 18;
+    prefs.fontFamily = doc.fontFamily || prefs.fontFamily;
+    prefs.dir = doc.dir || "rtl";
+    applyPrefs();
+    paperHeaderTitle.textContent = doc.title;
+    paperHeaderDate.textContent = `آخر تعديل: ${formatDate(doc.updatedAt)}`;
+    renderDocList();
+    updateStatsAndLandmarks();
+    if (window.innerWidth <= 960) filesSidebar.classList.add("collapsed");
+  }
+
+  function renderDocList() {
+    const q = docSearchInput.value.trim().toLowerCase();
+    const list = docs
+      .filter(d => !q || d.title.toLowerCase().includes(q) || stripHtml(d.content).toLowerCase().includes(q))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    docListEl.innerHTML = "";
+    if (list.length === 0) {
+      docListEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px;">لا توجد ملفات مطابقة</div>`;
+      return;
+    }
+
+    list.forEach(doc => {
+      const div = document.createElement("div");
+      div.className = "doc-item" + (doc.id === activeDocId ? " active" : "");
+      const wc = countWords(stripHtml(doc.content));
+      div.innerHTML = `
+        <div class="doc-item-title">${escapeHtml(doc.title || "ملف بدون عنوان")}</div>
+        <div class="doc-item-meta">
+          <span>${wc} كلمة</span>
+          <span>${formatDate(doc.updatedAt).split("،")[0]}</span>
+        </div>
+        <div class="doc-item-actions">
+          <button class="mini-btn dup" title="نسخ الملف">⧉ نسخ</button>
+          <button class="mini-btn del" title="حذف الملف">🗑 حذف</button>
+        </div>
+      `;
+      div.addEventListener("click", (e) => {
+        if (e.target.closest(".dup")) {
+          e.stopPropagation();
+          const copy = { ...doc, id: uid("doc"), title: `${doc.title} (نسخة)`, updatedAt: Date.now() };
+          docs.unshift(copy);
+          saveState();
+          loadDoc(copy.id);
+          showToast("تم نسخ الملف بنجاح");
+          return;
+        }
+        if (e.target.closest(".del")) {
+          e.stopPropagation();
+          if (docs.length === 1) {
+            showToast("لا يمكن حذف آخر ملف متبقٍ");
+            return;
+          }
+          if (!confirm(`حذف الملف «${doc.title}»؟`)) return;
+          docs = docs.filter(item => item.id !== doc.id);
+          saveState();
+          if (activeDocId === doc.id) loadDoc(docs[0].id);
+          else renderDocList();
+          showToast("تم حذف الملف");
+          return;
+        }
+        loadDoc(doc.id);
+      });
+      docListEl.appendChild(div);
+    });
+  }
+
+  function stripHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html || "";
+    return tmp.textContent || tmp.innerText || "";
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function countWords(text) {
+    const trimmed = text.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  function updateStatsAndLandmarks() {
+    const plain = editor.innerText || "";
+    const words = countWords(plain);
+    const chars = plain.replace(/\s+/g, "").length;
+    const landmarks = Array.from(editor.querySelectorAll(".landmark-chip"));
+    const highlights = editor.querySelectorAll(".hl-mark").length;
+
+    document.getElementById("statWords").textContent = `${words} كلمة`;
+    document.getElementById("statChars").textContent = `${chars} حرف`;
+    document.getElementById("statLandmarks").textContent = `${landmarks.length} علامة`;
+    document.getElementById("statHighlights").textContent = `${highlights} تعليم`;
+    paperHeaderStats.textContent = `${words} كلمة • ${landmarks.length} علامة مرجعية`;
+
+    // Render Landmarks sidebar
+    const filtered = landmarks.filter(el => lmFilter === "all" || el.dataset.kind === lmFilter);
+    landmarksListEl.innerHTML = "";
+    if (filtered.length === 0) {
+      landmarksListEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:18px;line-height:1.7;">لا توجد علامات مرجعية هنا.<br>اضغط <strong>«+ لاند مارك»</strong> لتثبيت علامة في أي مكان بالملف.</div>`;
+    } else {
+      filtered.forEach(el => {
+        const kind = el.dataset.kind || "pin";
+        const meta = LM_META[kind] || LM_META.pin;
+        const label = el.dataset.label || el.textContent;
+        const item = document.createElement("div");
+        item.className = "lm-item";
+        item.innerHTML = `
+          <span class="lm-icon">${meta.emoji}</span>
+          <div class="lm-body">
+            <div class="lm-title">${escapeHtml(label)}</div>
+            <div class="lm-type">${meta.label}</div>
+          </div>
+          <button class="mini-btn del" title="حذف العلامة">✕</button>
+        `;
+        item.addEventListener("click", (e) => {
+          if (e.target.closest(".del")) {
+            e.stopPropagation();
+            el.remove();
+            syncCurrentDocFromEditor();
+            showToast("تم حذف العلامة");
+            return;
+          }
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.remove("landmark-pulse");
+          void el.offsetWidth;
+          el.classList.add("landmark-pulse");
+        });
+        landmarksListEl.appendChild(item);
+      });
+    }
+
+    // Prepare Print Landmarks Index
+    const printLmList = document.getElementById("printLandmarksList");
+    printLmList.innerHTML = "";
+    if (landmarks.length === 0) {
+      printLmList.innerHTML = `<li>لا توجد علامات مرجعية في هذا الملف.</li>`;
+    } else {
+      landmarks.forEach(el => {
+        const meta = LM_META[el.dataset.kind] || LM_META.pin;
+        const li = document.createElement("li");
+        li.textContent = `${meta.emoji} ${el.dataset.label || el.textContent} (${meta.label})`;
+        printLmList.appendChild(li);
+      });
+    }
+  }
+
+  // Selection helpers
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      savedRange = sel.getRangeAt(0).cloneRange();
+    }
+  }
+
+  function restoreSelection() {
+    editor.focus();
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    if (savedRange && editor.contains(savedRange.startContainer)) {
+      sel.addRange(savedRange);
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      sel.addRange(range);
+    }
+  }
+
+  // Formatting Commands
+  window.exec = function(cmd, value = null) {
+    editor.focus();
+    document.execCommand(cmd, false, value);
+    syncCurrentDocFromEditor();
+  };
+
+  window.applyHighlight = function(color) {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      showToast("حدّد نصاً أولاً ثم اضغط لون التعليم");
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!editor.contains(range.commonAncestorContainer)) return;
+
+    const span = document.createElement("span");
+    span.className = "hl-mark";
+    span.setAttribute("data-color", color);
+    try {
+      range.surroundContents(span);
+    } catch {
+      const fragment = range.extractContents();
+      span.appendChild(fragment);
+      range.insertNode(span);
+    }
+    sel.removeAllRanges();
+    syncCurrentDocFromEditor();
+    showToast("تم تعليم النص ✓");
+  };
+
+  window.removeHighlight = function() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    let node = sel.anchorNode;
+    if (node && node.nodeType === 3) node = node.parentElement;
+    const mark = node && node.closest ? node.closest(".hl-mark") : null;
+    if (mark && editor.contains(mark)) {
+      const parent = mark.parentNode;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+      syncCurrentDocFromEditor();
+      showToast("تمت إزالة التعليم");
+    } else {
+      document.execCommand("hiliteColor", false, "transparent");
+      document.execCommand("removeFormat", false, null);
+      syncCurrentDocFromEditor();
+    }
+  };
+
+  // Modals
+  window.openModal = function(id) {
+    document.getElementById(id).classList.add("open");
+  };
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove("open");
+  };
+
+  document.querySelectorAll(".modal-backdrop").forEach(bd => {
+    bd.addEventListener("click", (e) => {
+      if (e.target === bd) bd.classList.remove("open");
+    });
+  });
+
+  // Landmark insertion
+  function openLandmarkModal() {
+    saveSelection();
+    const selText = savedRange ? savedRange.toString().trim().slice(0, 48) : "";
+    document.getElementById("lmLabelInput").value = selText;
+    openModal("landmarkModal");
+    setTimeout(() => document.getElementById("lmLabelInput").focus(), 60);
+  }
+
+  document.getElementById("lmKindChoices").addEventListener("click", (e) => {
+    const card = e.target.closest(".choice-card");
+    if (!card) return;
+    document.querySelectorAll("#lmKindChoices .choice-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    selectedLmKind = card.dataset.kind;
+  });
+
+  document.getElementById("confirmAddLmBtn").addEventListener("click", () => {
+    const label = document.getElementById("lmLabelInput").value.trim() || LM_META[selectedLmKind].label;
+    const meta = LM_META[selectedLmKind];
+    restoreSelection();
+    const chip = document.createElement("span");
+    chip.className = "landmark-chip";
+    chip.setAttribute("data-lm-id", uid("lm"));
+    chip.setAttribute("data-kind", selectedLmKind);
+    chip.setAttribute("data-label", label);
+    chip.setAttribute("contenteditable", "false");
+    chip.textContent = `${meta.emoji} ${label}`;
+
+    const sel = window.getSelection();
+    const range = sel.getRangeAt(0);
+    range.collapse(false);
+    range.insertNode(document.createTextNode(" "));
+    range.insertNode(chip);
+    range.setStartAfter(chip);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    closeModal("landmarkModal");
+    syncCurrentDocFromEditor();
+    showToast("تمت إضافة العلامة المرجعية 🚩");
+  });
+
+  // Callout insertion (موجّه)
+  document.getElementById("calloutKindChoices").addEventListener("click", (e) => {
+    const card = e.target.closest(".choice-card");
+    if (!card) return;
+    document.querySelectorAll("#calloutKindChoices .choice-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    selectedCalloutKind = card.dataset.kind;
+    document.getElementById("calloutTitleInput").placeholder = CALLOUT_META[selectedCalloutKind].defaultTitle;
+  });
+
+  document.getElementById("confirmAddCalloutBtn").addEventListener("click", () => {
+    const meta = CALLOUT_META[selectedCalloutKind];
+    const title = document.getElementById("calloutTitleInput").value.trim() || meta.defaultTitle;
+    const body = document.getElementById("calloutBodyInput").value.trim() || "اكتب ملاحظتك أو التوجيه هنا...";
+    restoreSelection();
+
+    const box = document.createElement("div");
+    box.className = "callout-box";
+    box.setAttribute("data-kind", selectedCalloutKind);
+    box.innerHTML = `
+      <button class="callout-delete" contenteditable="false" title="حذف الموجّه">✕</button>
+      <div class="callout-title">${meta.emoji} ${escapeHtml(title)}</div>
+      <div class="callout-body">${escapeHtml(body).replace(/\n/g, "<br>")}</div>
+    `;
+    const pAfter = document.createElement("p");
+    pAfter.innerHTML = "<br>";
+
+    const sel = window.getSelection();
+    const range = sel.getRangeAt(0);
+    range.collapse(false);
+    range.insertNode(pAfter);
+    range.insertNode(box);
+    range.setStart(pAfter, 0);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    document.getElementById("calloutTitleInput").value = "";
+    document.getElementById("calloutBodyInput").value = "";
+    closeModal("calloutModal");
+    syncCurrentDocFromEditor();
+    showToast("تم إدراج صندوق الموجّه 💡");
+  });
+
+  // Delete callout / sketch inside editor
+  editor.addEventListener("click", (e) => {
+    const delBtn = e.target.closest(".callout-delete");
+    if (delBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = delBtn.closest(".callout-box, .sketch-wrapper");
+      if (target) {
+        target.remove();
+        syncCurrentDocFromEditor();
+        showToast("تم الحذف");
+      }
+    }
+  });
+
+  // Stylus / Touch Sketch Pad
+  const sketchCanvas = document.getElementById("sketchCanvas");
+  const ctx = sketchCanvas.getContext("2d");
+  let drawing = false;
+  let penMode = "pen"; // pen | hl | eraser
+
+  function resetCanvasWhite() {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+  }
+  resetCanvasWhite();
+
+  function getCanvasPos(e) {
+    const rect = sketchCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (sketchCanvas.width / rect.width),
+      y: (e.clientY - rect.top) * (sketchCanvas.height / rect.height)
+    };
+  }
+
+  sketchCanvas.addEventListener("pointerdown", (e) => {
+    drawing = true;
+    sketchCanvas.setPointerCapture(e.pointerId);
+    const { x, y } = getCanvasPos(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  });
+
+  sketchCanvas.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const { x, y } = getCanvasPos(e);
+    const width = Number(document.getElementById("penWidth").value);
+    const color = document.getElementById("penColor").value;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (penMode === "eraser") {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = width * 4;
+    } else if (penMode === "hl") {
+      ctx.globalAlpha = 0.25;
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = Math.max(width * 5, 16);
+    } else {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width * (e.pressure && e.pressure > 0 ? (0.6 + e.pressure) : 1);
+    }
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  });
+
+  ["pointerup", "pointercancel"].forEach(evt => {
+    sketchCanvas.addEventListener(evt, () => { drawing = false; ctx.closePath(); ctx.globalAlpha = 1; });
+  });
+
+  function setPenMode(mode) {
+    penMode = mode;
+    document.getElementById("penModeBtn").classList.toggle("active", mode === "pen");
+    document.getElementById("hlPenModeBtn").classList.toggle("active", mode === "hl");
+    document.getElementById("eraserModeBtn").classList.toggle("active", mode === "eraser");
+  }
+  setPenMode("pen");
+  document.getElementById("penModeBtn").onclick = () => setPenMode("pen");
+  document.getElementById("hlPenModeBtn").onclick = () => setPenMode("hl");
+  document.getElementById("eraserModeBtn").onclick = () => setPenMode("eraser");
+  document.getElementById("clearCanvasBtn").onclick = resetCanvasWhite;
+
+  document.getElementById("addSketchBtn").addEventListener("click", () => {
+    saveSelection();
+    openModal("sketchModal");
+  });
+
+  document.getElementById("insertSketchBtn").addEventListener("click", () => {
+    const dataUrl = sketchCanvas.toDataURL("image/png");
+    restoreSelection();
+    const wrap = document.createElement("div");
+    wrap.className = "sketch-wrapper";
+    wrap.setAttribute("contenteditable", "false");
+    wrap.innerHTML = `<button class="callout-delete" title="حذف الرسم">✕</button><img src="${dataUrl}" alt="رسم يدوي" />`;
+    const pAfter = document.createElement("p");
+    pAfter.innerHTML = "<br>";
+    const sel = window.getSelection();
+    const range = sel.getRangeAt(0);
+    range.collapse(false);
+    range.insertNode(pAfter);
+    range.insertNode(wrap);
+    closeModal("sketchModal");
+    resetCanvasWhite();
+    syncCurrentDocFromEditor();
+    showToast("تم إدراج الرسم داخل الملف 🖊");
+  });
+
+  // PDF Export
+  function applyPrintPageStyle(pageSize) {
+    let styleEl = document.getElementById("dynamicPrintPage");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "dynamicPrintPage";
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { @page { size: ${pageSize}; margin: 14mm 14mm 16mm; } }`;
+  }
+
+  document.getElementById("pdfBtn").addEventListener("click", () => openModal("pdfModal"));
+  document.getElementById("doPrintPdfBtn").addEventListener("click", () => {
+    const pageSize = document.getElementById("pdfPageSize").value;
+    const includeHeader = document.getElementById("pdfIncludeHeader").checked;
+    const includeLm = document.getElementById("pdfIncludeLandmarks").checked;
+
+    applyPrintPageStyle(pageSize);
+    paperHeaderMeta.classList.toggle("hide-on-print", !includeHeader);
+    document.getElementById("printLandmarksIndex").classList.toggle("include-in-print", includeLm);
+    const prevTitle = document.title;
+    document.title = getActiveDoc().title || "ملاحظاتي";
+    closeModal("pdfModal");
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 400);
+    }, 180);
+  });
+
+  // Download helpers (HTML / JSON / TXT)
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  document.getElementById("exportMenuBtn").onclick = () => openModal("exportModal");
+  document.getElementById("exportHtmlBtn").onclick = () => {
+    const doc = getActiveDoc();
+    const standalone = `<!DOCTYPE html><html lang="ar" dir="${doc.dir || "rtl"}"><head><meta charset="UTF-8"><title>${escapeHtml(doc.title)}</title><style>body{font-family:${prefs.fontFamily};font-size:${prefs.fontSize}px;line-height:1.85;max-width:860px;margin:28px auto;padding:0 20px;color:#0f172a;}h1{border-bottom:2px solid #dbeafe;padding-bottom:6px;}.hl-mark{border-radius:4px;padding:1px 4px;}.hl-mark[data-color="yellow"]{background:#fef08a;}.hl-mark[data-color="green"]{background:#bbf7d0;}.hl-mark[data-color="blue"]{background:#bae6fd;}.hl-mark[data-color="pink"]{background:#fbcfe8;}.hl-mark[data-color="orange"]{background:#fed7aa;}.landmark-chip{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:.78em;font-weight:700;background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;}.callout-box{margin:14px 0;padding:12px 16px;border-radius:10px;border-right:5px solid #2563eb;background:#eff6ff;}.callout-box[data-kind="warning"]{border-right-color:#dc2626;background:#fef2f2;}.callout-box[data-kind="key"]{border-right-color:#d97706;background:#fffbeb;}.callout-box[data-kind="summary"]{border-right-color:#059669;background:#ecfdf5;}.callout-title{font-weight:800;margin-bottom:4px;}.callout-delete{display:none;}img{max-width:100%;height:auto;}</style></head><body><h1>${escapeHtml(doc.title)}</h1>${doc.content}</body></html>`;
+    downloadFile(`${safeFilename(doc.title)}.html`, standalone, "text/html;charset=utf-8");
+    showToast("تم تحميل ملف HTML ✓");
+  };
+  document.getElementById("exportJsonBtn").onclick = () => {
+    downloadFile(`modawen-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(docs, null, 2), "application/json;charset=utf-8");
+    showToast("تم حفظ النسخة الاحتياطية JSON ✓");
+  };
+  document.getElementById("exportTxtBtn").onclick = () => {
+    const doc = getActiveDoc();
+    downloadFile(`${safeFilename(doc.title)}.txt`, `${doc.title}\n${"=".repeat(24)}\n\n${editor.innerText}`, "text/plain;charset=utf-8");
+    showToast("تم تحميل ملف النص TXT ✓");
+  };
+
+  function safeFilename(name) {
+    return (name || "document").replace(/[\\/:*?"<>|]/g, "_").trim() || "document";
+  }
+
+  document.getElementById("importJsonBtn").onclick = () => document.getElementById("importFileInput").click();
+  document.getElementById("importFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(String(reader.result));
+        if (!Array.isArray(imported) || imported.length === 0) throw new Error();
+        docs = imported.map(d => ({ ...d, id: d.id || uid("doc"), updatedAt: d.updatedAt || Date.now() }));
+        saveState();
+        loadDoc(docs[0].id);
+        showToast(`تم استيراد ${docs.length} ملف ✓`);
+      } catch {
+        showToast("ملف النسخة الاحتياطية غير صالح");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  // Wire up controls
+  docTitleInput.addEventListener("input", syncCurrentDocFromEditor);
+  editor.addEventListener("input", syncCurrentDocFromEditor);
+  docSearchInput.addEventListener("input", renderDocList);
+
+  document.getElementById("newDocBtn").onclick = () => {
+    const newDoc = {
+      id: uid("doc"),
+      title: `ملف جديد ${docs.length + 1}`,
+      content: "<p>ابدأ الكتابة هنا...</p>",
+      fontSize: prefs.fontSize,
+      fontFamily: prefs.fontFamily,
+      dir: "rtl",
+      updatedAt: Date.now()
+    };
+    docs.unshift(newDoc);
+    saveState();
+    loadDoc(newDoc.id);
+    docTitleInput.select();
+    showToast("تم إنشاء ملف جديد");
+  };
+
+  document.getElementById("blockSelect").addEventListener("change", (e) => {
+    exec("formatBlock", e.target.value);
+  });
+
+  document.getElementById("fontFamilySelect").addEventListener("change", (e) => {
+    prefs.fontFamily = e.target.value;
+    applyPrefs();
+    syncCurrentDocFromEditor();
+  });
+
+  function setFontSize(size) {
+    prefs.fontSize = Math.max(12, Math.min(38, Number(size)));
+    applyPrefs();
+    syncCurrentDocFromEditor();
+  }
+  document.getElementById("fontDecBtn").onclick = () => setFontSize(prefs.fontSize - 2);
+  document.getElementById("fontIncBtn").onclick = () => setFontSize(prefs.fontSize + 2);
+  fontSizeSlider.addEventListener("input", (e) => setFontSize(e.target.value));
+
+  document.getElementById("textColorPicker").addEventListener("input", (e) => {
+    exec("foreColor", e.target.value);
+  });
+
+  dirToggleBtn.onclick = () => {
+    prefs.dir = prefs.dir === "rtl" ? "ltr" : "rtl";
+    applyPrefs();
+    syncCurrentDocFromEditor();
+  };
+
+  document.getElementById("addLandmarkBtn").onclick = openLandmarkModal;
+  document.getElementById("quickLmBtn").onclick = openLandmarkModal;
+  document.getElementById("addCalloutBtn").onclick = () => { saveSelection(); openModal("calloutModal"); };
+
+  document.getElementById("lmFilters").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill) return;
+    document.querySelectorAll("#lmFilters .pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    lmFilter = pill.dataset.filter;
+    updateStatsAndLandmarks();
+  });
+
+  document.getElementById("toggleFilesBtn").onclick = () => {
+    filesSidebar.classList.toggle("collapsed");
+    document.getElementById("toggleFilesBtn").classList.toggle("active", !filesSidebar.classList.contains("collapsed"));
+  };
+  document.getElementById("toggleLandmarksBtn").onclick = () => {
+    landmarksSidebar.classList.toggle("collapsed");
+    document.getElementById("toggleLandmarksBtn").classList.toggle("active", !landmarksSidebar.classList.contains("collapsed"));
+  };
+
+  document.getElementById("toggleThemeBtn").onclick = () => {
+    const order = ["light", "sepia", "dark"];
+    prefs.theme = order[(order.indexOf(prefs.theme) + 1) % order.length];
+    applyPrefs();
+    saveState();
+    const names = { light: "المظهر الفاتح", sepia: "المظهر الورقي المريح", dark: "المظهر الداكن" };
+    showToast(names[prefs.theme]);
+  };
+
+  document.getElementById("toggleFocusBtn").onclick = () => {
+    const hide = !filesSidebar.classList.contains("collapsed") || !landmarksSidebar.classList.contains("collapsed");
+    filesSidebar.classList.toggle("collapsed", hide);
+    landmarksSidebar.classList.toggle("collapsed", hide);
+    document.getElementById("toggleFilesBtn").classList.toggle("active", !hide);
+    document.getElementById("toggleLandmarksBtn").classList.toggle("active", !hide);
+  };
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      const k = e.key.toLowerCase();
+      if (k === "p") { e.preventDefault(); openModal("pdfModal"); }
+      if (k === "s") { e.preventDefault(); saveState(); showToast("تم حفظ كل الملفات ✓"); }
+      if (k === "m") { e.preventDefault(); openLandmarkModal(); }
+      if (k === "=" || k === "+") { e.preventDefault(); setFontSize(prefs.fontSize + 2); }
+      if (k === "-") { e.preventDefault(); setFontSize(prefs.fontSize - 2); }
+    }
+  });
+
+  // Boot
+  loadState();
+  loadDoc(activeDocId);
+  if (window.innerWidth <= 960) {
+    filesSidebar.classList.add("collapsed");
+    landmarksSidebar.classList.add("collapsed");
+    document.getElementById("toggleFilesBtn").classList.remove("active");
+    document.getElementById("toggleLandmarksBtn").classList.remove("active");
+  }
+})();
+</script>
+</body>
+</html>
